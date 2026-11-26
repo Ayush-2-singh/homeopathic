@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjeevani Homeo — India's Trusted Online Homeopathic Pharmacy</title>
+<meta name="description" content="3,000+ genuine homeopathic medicines, disease care, doctor consultation & same-day delivery. Homeopathy inspired by HealthMug & 1mg — built for India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- preloader -->
+<div id="preloader"><div class="leaf-loader">🌿</div></div>
+
+<!-- ambient -->
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="gridline"></div>
+<div id="grain"></div>
+<div id="progress"></div>
+<div id="cursor"></div>
+
+<!-- nav -->
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#home" class="logo"><span class="mark">🌿</span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
+    <div class="nav-links">
+      <a href="#shop">Shop</a>
+      <a href="#diseases">Disease Care</a>
+      <a href="#checker">Symptom Checker</a>
+      <a href="#consult">Consult a Doctor</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <button class="icon-btn" id="searchBtn" title="Search medicines">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      </button>
+      <button class="icon-btn" id="wishBtn" title="Wishlist" onclick="openWishlist()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="cartBtn" title="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mMenu">
+  <a href="#shop">🛍️ Shop Medicines</a>
+  <a href="#diseases">🩺 Disease Care</a>
+  <a href="#checker">🔍 Symptom Checker</a>
+  <a href="#consult">🧑‍⚕️ Consult a Doctor</a>
+  <a href="#pricing">💎 Pricing</a>
+  <a href="#shop" onclick="setTimeout(()=>document.querySelector('#q').focus(),600)">🔎 Search</a>
+  <a class="btn btn-primary" style="margin-top:18px;font-size:17px" href="https://wa.me/918381465090?text=Hi%20Sanjeevani%20Homeo!%20I%20want%20to%20order%20medicines." target="_blank" rel="noopener">💬 Order on WhatsApp</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<header id="home">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <span class="pill"><span class="dot"></span> 3,000+ genuine medicines · 5 trusted brands · COD available</span>
+      <h1>Homeopathy for <span class="grad">every family,</span><br>delivered <span class="out">to your door</span>.</h1>
+      <p>India's modern homeopathic pharmacy — inspired by HealthMug &amp; 1mg. Search any medicine, pick your potency, order on WhatsApp, and consult real homeopaths online.</p>
+      <div class="hero-cta">
+        <a href="#shop" class="btn btn-primary"><span class="shine"></span>🛒 Shop Medicines</a>
+        <a href="#checker" class="btn btn-ghost"><span class="shine"></span>🔍 Find My Remedy</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat rv in"><div class="n"><span class="count" data-to="3000" data-suffix="+">0</span></div><div class="l">Medicines in catalogue</div></div>
+        <div class="stat rv in"><div class="n"><span class="count" data-to="50" data-suffix="+">0</span><em>k</em></div><div class="l">Families served</div></div>
+        <div class="stat rv in"><div class="n"><span class="count" data-to="4.9">0</span><em>★</em></div><div class="l">Doctor rating</div></div>
+      </div>
+    </div>
+
+    <div class="hero-3d">
+      <div class="hero-ring"></div>
+      <div class="hero-ring r2"></div>
+      <div class="stage" id="carousel"></div>
+    </div>
+  </div>
+</header>
+
+<!-- marquee -->
+<div class="marquee"><div class="marquee-track" id="marquee"></div></div>
+
+<!-- ============ SHOP / CATEGORIES ============ -->
+<section id="shop">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">The Store</span>
+      <h2>Shop by <span class="grad">category</span></h2>
+      <p>Everything a homeopathic family needs — dilutions, tinctures, biochemic tissue salts, tonics, ointments and ready care kits.</p>
+    </div>
+    <div class="shop-tools rv">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="q" type="search" placeholder="Search medicine, brand or problem — Nux Vomica, SBL, acidity, hair fall…" autocomplete="off" aria-label="Search medicines">
+        <button class="clr" id="qClear" title="Clear search" hidden>✕</button>
+      </div>
+      <div class="filter-row" id="catFilter"></div>
+      <div class="filter-row" id="brandFilter"></div>
+    </div>
+
+    <div class="cat-grid" id="catGrid"></div>
+
+    <div class="sec-head rv" style="margin-top:90px">
+      <span class="kick">Top Brands</span>
+      <h2>Brands your family <span class="grad">already trusts</span></h2>
+    </div>
+    <div class="brands rv" id="brands"></div>
+
+    <div class="sec-head rv" style="margin-top:90px">
+      <span class="kick">Bestsellers</span>
+      <h2>Most <span class="grad">ordered remedies</span></h2>
+      <p>Tap any card to see potency &amp; pack options — then add to cart or order straight on WhatsApp.</p>
+    </div>
+    <div class="res-meta" id="resMeta"></div>
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <div class="trust rv">
+      <div><i>🏆</i><span>100% genuine<small>Schwabe, SBL, B. Jain</small></span></div>
+      <div><i>🚚</i><span>Free above ₹499<small>Same-day in Varanasi</small></span></div>
+      <div><i>💵</i><span>COD available<small>Also UPI on delivery</small></span></div>
+      <div><i>🧑‍⚕️</i><span>Pharmacist-checked<small>Every order verified</small></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DISEASES ============ -->
+<section id="diseases" style="background:linear-gradient(180deg,transparent,rgba(10,42,31,.35),transparent)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">Condition Care</span>
+      <h2>Homeopathy for <span class="grad">your health problem</span></h2>
+      <p>Hover a card to flip — each condition maps to the right remedies. This is exactly how Google finds the big stores.</p>
+    </div>
+    <div class="dis-grid" id="disGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SYMPTOM CHECKER ============ -->
+<section id="checker">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">AI-Style Finder</span>
+      <h2>Tell us your <span class="grad">symptoms</span></h2>
+      <p>Select what you're feeling — the checker instantly recommends matching homeopathic remedies. A 24/7 selling assistant.</p>
+    </div>
+    <div class="checker rv">
+      <h3>🔍 Symptom → Remedy Checker</h3>
+      <p class="sub">Tap as many as apply. <span style="color:var(--gold)">(Live demo — tap &amp; watch)</span></p>
+      <div class="sym-groups" id="symGroups"></div>
+      <div class="checker-res" id="checkerRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY US ============ -->
+<section id="why" style="padding-top:60px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">Why Sanjeevani Homeo</span>
+      <h2>Built for how <span class="grad">India buys</span></h2>
+    </div>
+    <div class="why-grid" id="whyGrid"></div>
+  </div>
+</section>
+
+<!-- ============ CONSULT ============ -->
+<section id="consult" style="background:linear-gradient(180deg,transparent,rgba(10,42,31,.35),transparent)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">Doctor Consultation</span>
+      <h2>Talk to a real <span class="grad">homeopath</span></h2>
+      <p>First consultation is <b style="color:var(--mint)">FREE</b>. Describe your symptoms — we reply on WhatsApp, usually within the hour.</p>
+    </div>
+    <div class="consult-wrap">
+      <div class="rv d1">
+        <div class="doc-grid" id="docGrid"></div>
+      </div>
+      <form class="consult-form rv d2" id="consultForm">
+        <h3>Book a Free Consultation</h3>
+        <p class="sub">It takes 30 seconds. No spam, ever.</p>
+        <div class="f-row">
+          <div class="f-field"><label>Your Name</label><input required placeholder="Ramesh Kumar" id="cName"></div>
+          <div class="f-field"><label>WhatsApp Number</label><input required placeholder="+91 98XXXXXXXX" id="cPhone"></div>
+        </div>
+        <div class="f-field"><label>Pick a time slot</label>
+          <div class="f-row2" id="cSlots">
+            <button type="button" class="slot sel">10–11 AM</button>
+            <button type="button" class="slot">2–3 PM</button>
+            <button type="button" class="slot">5–6 PM</button>
+            <button type="button" class="slot">7–8 PM</button>
+          </div>
+        </div>
+        <div class="f-field"><label>Your symptoms</label><textarea placeholder="e.g. burning acidity after meals for 2 months, bloating..." id="cSymp"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center"><span class="shine"></span>Send to Doctor on WhatsApp</button>
+        <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:12px">🔒 Your details go directly to our clinic — never shared.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">Transparent Pricing</span>
+      <h2>Pick your <span class="grad">store plan</span></h2>
+      <p>For clinic owners &amp; franchise partners — three honest packages, one-time pricing, no hidden charges.</p>
+    </div>
+    <div class="price-grid" id="priceGrid"></div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="reviews" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kick">Wall of Love</span>
+      <h2>What our <span class="grad">families say</span></h2>
+    </div>
+    <div class="t-wrap rv" id="tWrap"></div>
+    <div class="t-dots" id="tDots"></div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section id="cta">
+  <div class="wrap">
+    <div class="big rv">Ready to feel <span class="grad">better naturally?</span></div>
+    <p class="rv d1" style="color:var(--muted);font-size:18px;max-width:560px;margin:0 auto 34px">Order medicines, book a consultation, or start your own homeopathic store — all in one message.</p>
+    <div class="cta-btns rv d2">
+      <a class="btn btn-gold" id="waCta"><span class="shine"></span>💬 Chat on WhatsApp</a>
+      <a href="#shop" class="btn btn-ghost"><span class="shine"></span>Browse the Store</a>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <a href="#home" class="logo" style="margin-bottom:16px"><span class="mark">🌿</span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
+      <p style="margin-top:14px">Shop 12, Golghar Main Road, Varanasi, Uttar Pradesh 221001<br><br>📞 +91 83814 65090<br>✉️ care@sanjeevanihomeo.in</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <a href="#shop">Dilutions</a><a href="#shop">Mother Tinctures</a><a href="#shop">Biochemic</a><a href="#shop">Syrups &amp; Tonics</a><a href="#shop">Combo Kits</a>
+    </div>
+    <div>
+      <h4>Care</h4>
+      <a href="#diseases">Disease Pages</a><a href="#checker">Symptom Checker</a><a href="#consult">Consult a Doctor</a><a href="orders.html">Track Your Order</a><a href="#reviews">Reviews</a><a class="as-link" onclick="openPolicy('shipping')">Shipping &amp; Delivery</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a class="as-link" onclick="openPolicy('about')">About Us</a><a class="as-link" onclick="openPolicy('contact')">Contact Us</a><a class="as-link" onclick="openPolicy('privacy')">Privacy Policy</a><a class="as-link" onclick="openPolicy('refund')">Refund Policy</a>
+    </div>
+  </div>
+  <p class="disc-note">Homeopathic medicines are not a substitute for emergency medical care. Always consult a registered homeopathic practitioner before starting or changing treatment, and keep prescription medicines out of children's reach.</p>
+  <div class="foot-bottom">
+    <span>© 2026 Sanjeevani Homeo · Crafted with 🌿 in India</span>
+    <div class="pay"><span>💵 COD</span><span>UPI</span><span>VISA</span><span>MC</span><span>RuPay</span></div>
+  </div>
+</footer>
+
+<!-- floating -->
+<a id="wa" href="https://wa.me/918381465090?text=Hi%20Sanjeevani%20Homeo!%20I%20want%20to%20order%20medicines." target="_blank" rel="noopener" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.5-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4s.8 1.9.8 2c.1.1.1.3 0 .5-.3.7-.7 1-.5 1.4.7 1.2 1.6 2 2.8 2.6.3.1.5.1.6-.1.2-.2.6-.7.8-1 .2-.3.3-.3.6-.2s1.5.7 1.7.8c.3.1.4.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+</a>
+
+<!-- toast -->
+<div id="toast"><span class="tic">✓</span><span id="toastMsg">Added to cart</span></div>
+
+<!-- overlay + cart -->
+<div id="overlay"></div>
+<aside id="cart">
+  <div class="cart-head">
+    <h3>🛒 Your Cart <span class="cnt" id="cartCount">0 items</span></h3>
+    <button class="modal-x" style="position:static" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot"></div>
+</aside>
+
+<!-- product modal -->
+<div id="pmodal">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script src="js/data.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
