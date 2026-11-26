@@ -348,6 +348,7 @@ function openCheckout(){
     <h2 class="sheet-h">Checkout</h2>
     <p class="sheet-sub">Cash on Delivery or UPI · ${pay.date?`delivery by <b style="color:var(--mint)">${pay.date}</b>`:`free delivery above ${fmt(FREE_MIN)}`}</p>
     <form id="coForm" novalidate>
+      ${addrs.length?`<div class="f-field"><label>Saved addresses</label><div class="addr-chips">${addrs.map((a,i)=>`<button type="button" class="addr-chip" onclick="pickAddr(${i})">${a.name} · ${a.pin}</button>`).join("")}</div></div>`:""}
       <div class="form-2">
         <div class="f-field"><label>Full name</label><input id="coName" placeholder="Ramesh Kumar" autocomplete="name"></div>
         <div class="f-field"><label>WhatsApp number</label><input id="coPhone" inputmode="tel" placeholder="+91 98XXXXXXXX" autocomplete="tel"></div>
@@ -366,6 +367,11 @@ function openCheckout(){
         <div class="pay-opt" id="coPay">
           <button type="button" class="opt sel" data-pay="COD">💵 Cash on Delivery</button>
           <button type="button" class="opt" data-pay="UPI">📲 UPI on delivery</button>
+        </div>
+      </div>
+      <div class="f-field"><label>Delivery slot</label>
+        <div class="pay-opt" id="coSlot">
+          ${SLOTS.map((s,i)=>`<button type="button" class="opt ${i===0?"sel":""}" data-slot="${s}">${s}</button>`).join("")}
         </div>
       </div>
       <div style="margin:18px 0 6px">
@@ -394,6 +400,11 @@ function openCheckout(){
   });
   const cw = $("#coWallet");
   if(cw) cw.addEventListener("change", e=>{ useWallet = e.target.checked; openCheckout(); });
+  $("#coSlot").addEventListener("click", e=>{
+    const b = e.target.closest("[data-slot]"); if(!b) return;
+    $("#coSlot").querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+  });
 }
 function placeOrder(){
   const name = $("#coName").value.trim();
@@ -402,6 +413,8 @@ function placeOrder(){
   const city = $("#coCity").value.trim();
   const pin = $("#coPin").value.trim();
   const pay = $("#coPay .opt.sel").dataset.pay;
+  const slotEl = $("#coSlot .opt.sel");
+  const slot = slotEl ? slotEl.dataset.slot : "Any time";
   if(name.length < 2){ toast("⚠️ Please enter your name"); return; }
   if(phone.replace(/\D/g,"").length < 10){ toast("⚠️ Enter a valid 10-digit number"); return; }
   if(addr.length < 6){ toast("⚠️ Please enter your full address"); return; }
@@ -410,7 +423,7 @@ function placeOrder(){
   const est = deliveryEstimate(pin);
   const id = "SH-" + Date.now().toString(36).toUpperCase().slice(-6);
   const cashback = Math.round(p.total * 0.02);
-  const order = { id, name, phone, addr, city: city || (est ? est.city : ""), pin, pay, items: cart.map(i=>({...i})), subtotal: t.sp, fee: p.fee, coupon: coupon || "", off: p.cOff, wallet: p.wUse, total: p.total, cashback, delivery: est ? est.date : "", sav: t.sav + p.cOff + p.wUse, at: new Date().toISOString() };
+  const order = { id, name, phone, addr, city: city || (est ? est.city : ""), pin, pay, slot, items: cart.map(i=>({...i})), subtotal: t.sp, fee: p.fee, coupon: coupon || "", off: p.cOff, wallet: p.wUse, total: p.total, cashback, delivery: est ? est.date : "", sav: t.sav + p.cOff + p.wUse, at: new Date().toISOString() };
   try {
     const all = JSON.parse(localStorage.getItem("sh_orders")||"[]");
     all.unshift(order);
@@ -424,7 +437,9 @@ function placeOrder(){
     (p.wUse ? `\nWallet: -${fmt(p.wUse)}` : "") +
     `\n💰 Total: ${fmt(p.total)}\n💳 Payment: ${pay}` +
     (est ? `\n🚚 Delivery by: ${est.date}` : "") +
+    `\n🕙 Slot: ${slot}` +
     `\n\n👤 ${name}\n📞 ${phone}\n📍 ${addr}, ${city || order.city} – ${pin}\n\nPlease confirm my order 🙏`;
+  saveAddr({name, phone, addr, city: city || order.city, pin});
   creditWallet(cashback);
   cart = []; coupon = null; useWallet = false;
   try { localStorage.removeItem("sh_coupon"); } catch(e){}
@@ -558,6 +573,7 @@ function openModal(id){
   const disc=Math.round((1-m.p/m.mrp)*100);
   const est = deliveryEstimate(PIN);
   const sims = MEDS.filter(x=>x.id!==m.id && x.sym.some(s=>m.sym.includes(s))).sort((a,b)=>a.p-b.p).slice(0,2);
+  markViewed(m.id);
   $("#modalBox").innerHTML = `
     <button class="modal-x" onclick="closeModal()">✕</button>
     <div class="modal-img"><div class="halo"></div>${m.em}</div>
@@ -573,6 +589,21 @@ function openModal(id){
       </div>
       <div class="sel-row"><label>PACK SIZE</label>
         ${m.pk.map(p=>`<button class="opt ${p===mPk?"sel":""}" onclick="setPk('${p}')">${p}</button>`).join("")}
+      </div>
+      <div class="sim" style="margin-top:16px;padding-top:14px">
+        <div class="sim-t">Reviews${revCount(m.id)?` · ${revCount(m.id)}`:''}</div>
+        ${reviewsHtml(m.id)}
+        <div class="rev-form">
+          <div class="form-2">
+            <input id="rvName" placeholder="Your name" maxlength="30">
+            <select id="rvStars">
+              <option value="5">★★★★★</option><option value="4">★★★★☆</option>
+              <option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option>
+            </select>
+          </div>
+          <textarea id="rvText" placeholder="Kaise kaam kiya? (optional)" maxlength="240"></textarea>
+          <button class="btn btn-ghost" onclick="saveReview('${m.id}')">Post review</button>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary" onclick="addToCart('${m.id}',null,mPot,mPk);closeModal()"><span class="shine"></span>Add to Cart</button>
@@ -879,3 +910,83 @@ function sqRender(){
 /* init extras */
 paintPin();
 renderCart();
+
+/* ============================================================
+   SAVED ADDRESSES + DELIVERY SLOT
+   ============================================================ */
+let addrs = [];
+try {
+  const a = JSON.parse(localStorage.getItem("sh_addrs") || "[]");
+  if(Array.isArray(a)) addrs = a.filter(x=>x && x.name && x.pin).slice(0,5);
+} catch(e){ addrs = []; }
+
+function saveAddr(o){
+  if(!o || !o.name || !o.pin) return;
+  addrs = [o, ...addrs.filter(a=>!(a.phone === o.phone && a.pin === o.pin))].slice(0,5);
+  try { localStorage.setItem("sh_addrs", JSON.stringify(addrs)); } catch(e){}
+}
+function pickAddr(i){
+  const a = addrs[i]; if(!a) return;
+  const set = (id,v)=>{ const el = document.getElementById(id); if(el) el.value = v || ""; };
+  set("coName", a.name); set("coPhone", a.phone); set("coAddr", a.addr); set("coCity", a.city); set("coPin", a.pin);
+  const est = deliveryEstimate(a.pin), box = document.getElementById("coPinRes");
+  if(box && est) box.innerHTML = `🚚 Delivering to <b>${est.city}</b> by <b>${est.date}</b>`;
+  toast("📍 Address filled");
+}
+
+/* ============================================================
+   REVIEWS (per product, stored on this device)
+   ============================================================ */
+const SEED_REVIEWS = {
+  "nux-vomica":[{n:"Priya S.", r:5, t:"Acidity 3 din me kaafi better. 30C liya, koi side effect nahi."}],
+  "hair-kit":[{n:"Sneha T.", r:5, t:"2 mahine me hair fall aadha ho gaya. Dandruff bhi gaya."}],
+  "immunity-kit":[{n:"Rahul M.", r:4, t:"Bachhon ke liye badhiya. Taste theek hai, cold season me kaam aaya."}],
+  "kali-phos":[{n:"Mohit G.", r:5, t:"Exam ke time stress aur neend dono better hue."}]
+};
+let myReviews = {};
+try { myReviews = JSON.parse(localStorage.getItem("sh_reviews") || "{}") || {}; } catch(e){ myReviews = {}; }
+
+function allReviews(id){
+  return [...(SEED_REVIEWS[id] || []), ...((myReviews[id]) || [])];
+}
+function revCount(id){ return allReviews(id).length; }
+function reviewsHtml(id){
+  const list = allReviews(id);
+  if(!list.length) return `<div class="rev-empty">No reviews yet — pehla review aapka ho sakta hai.</div>`;
+  return `<div class="rev-list">${list.slice(0,4).map(r=>`<div class="rev-item"><b>${r.n}</b><span class="stars">${"★".repeat(r.r)}</span><p>${r.t || "—"}</p></div>`).join("")}</div>`;
+}
+function saveReview(id){
+  const nEl = document.getElementById("rvName"), rEl = document.getElementById("rvStars"), tEl = document.getElementById("rvText");
+  const n = ((nEl && nEl.value) || "").trim().slice(0,30) || "Customer";
+  const r = Math.max(1, Math.min(5, Number((rEl && rEl.value) || 5)));
+  const t = ((tEl && tEl.value) || "").trim().slice(0,240);
+  (myReviews[id] = myReviews[id] || []).unshift({ n, r, t, at: Date.now() });
+  try { localStorage.setItem("sh_reviews", JSON.stringify(myReviews)); } catch(e){}
+  openModal(id);
+  toast("⭐ Review posted on this device");
+}
+
+/* ============================================================
+   RECENTLY VIEWED
+   ============================================================ */
+let viewed = [];
+try {
+  const v = JSON.parse(localStorage.getItem("sh_viewed") || "[]");
+  if(Array.isArray(v)) viewed = v.filter(id=>M[id]).slice(0,8);
+} catch(e){ viewed = []; }
+
+function markViewed(id){
+  viewed = [id, ...viewed.filter(x=>x !== id)].slice(0,8);
+  try { localStorage.setItem("sh_viewed", JSON.stringify(viewed)); } catch(e){}
+  renderRecent();
+}
+function renderRecent(){
+  const wrap = document.getElementById("recentWrap"); if(!wrap) return;
+  const list = viewed.filter(id=>M[id]);
+  if(list.length < 2){ wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `<div class="recent-head"><h3>🕘 Recently viewed</h3><button class="link-btn" onclick="clearViewed()">clear</button></div>
+    <div class="recent-row">${list.map(id=>`<div class="recent-card" onclick="openModal('${id}')"><span class="em">${M[id].em}</span><span><span class="nm">${M[id].n}</span><br><span class="pr">${fmt(M[id].p)}</span></span></div>`).join("")}</div>`;
+}
+function clearViewed(){ viewed = []; try { localStorage.removeItem("sh_viewed"); } catch(e){} renderRecent(); }
+
+renderRecent();

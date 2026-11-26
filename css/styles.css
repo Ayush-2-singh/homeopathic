@@ -583,3 +583,28 @@ footer{border-top:1px solid var(--line);padding:60px 24px 34px;background:linear
   .tstep{font-size:9.5px;padding-top:28px}
   .order-card{padding:20px}
 }
+
+/* ---------- saved addresses, reviews, recently viewed ---------- */
+.addr-chips{display:flex;gap:8px;flex-wrap:wrap}
+.addr-chip{font-size:12px;padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.addr-chip:hover{border-color:var(--mint);color:var(--txt)}
+.rev-list{display:grid;gap:10px;margin-bottom:12px}
+.rev-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rev-item b{font-size:13px}
+.rev-item .stars{font-size:12px;color:var(--gold);margin-left:6px}
+.rev-item p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.rev-empty{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.rev-form{display:grid;gap:8px}
+.rev-form input,.rev-form select,.rev-form textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--txt);font:inherit;font-size:13px}
+.rev-form textarea{min-height:64px;resize:vertical}
+.rev-form input:focus,.rev-form select:focus,.rev-form textarea:focus{outline:none;border-color:var(--mint)}
+.rev-form .btn{padding:10px 16px;font-size:13px}
+.recent-wrap{margin-top:34px}
+.recent-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.recent-head h3{font-size:16px;font-weight:700}
+.recent-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.recent-card{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.recent-card:hover{border-color:var(--mint)}
+.recent-card .em{font-size:20px}
+.recent-card .nm{font-size:12.5px;font-weight:600}
+.recent-card .pr{font-size:12px;color:var(--mint);font-weight:700}

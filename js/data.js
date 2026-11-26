@@ -79,6 +79,8 @@ const PRICES = [
   {n:"Premium", p:"₹1,49,999", d:"One-time · full HealthMug-style platform", tag:"", f:["Everything in Growth, plus:","Installable PWA + push notifications","Doctor consultation module","Shiprocket courier integration","Low-stock alerts + bulk CSV","Staff roles (admin/manager)","Wholesale / B2B pricing","1 year support included"], x:[]}
 ];
 
+const SLOTS = ["Morning · 10 AM – 2 PM", "Evening · 4 PM – 8 PM", "Any time"];
+
 const COUPONS = {
   FIRST25: {code:"FIRST25", type:"pct",  val:25, max:150, min:199, label:"25% off first order (max ₹150)"},
   SAVE50:  {code:"SAVE50",  type:"flat", val:50, max:50,  min:499, label:"₹50 off above ₹499"},

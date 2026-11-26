@@ -41,8 +41,9 @@ function itemsHtml(o) {
     const name = p ? p.n : (i.name || i.id);
     const price = p ? p.p : Number(i.p || 0);
     const variant = [i.pot, i.pk].filter(Boolean).join(" ");
+    const icon = p ? `<span style="margin-right:6px">${p.em}</span>` : "";
     return `<div class="ord-item">
-      <span>${name}${variant ? ` <small style="color:var(--muted)">(${variant})</small>` : ""} × ${i.q || 1}</span>
+      <span>${icon}${name}${variant ? ` <small style="color:var(--muted)">(${variant})</small>` : ""} × ${i.q || 1}</span>
       <b>${fmt(price * (i.q || 1))}</b>
     </div>`;
   }).join("");
@@ -90,10 +91,14 @@ function render() {
       <div class="order-meta">
         <span>Total <b>${fmt(total)}</b></span>
         <span>Payment <b>${o.pay || "COD"}</b></span>
+        ${o.delivery ? `<span>Delivery <b>${o.delivery}</b></span>` : ""}
+        ${o.slot ? `<span>Slot <b>${o.slot}</b></span>` : ""}
+        ${Number(o.sav) > 0 ? `<span>You saved <b style="color:var(--mint)">${fmt(o.sav)}</b></span>` : ""}
         ${address ? `<span>Delivering to <b>${address}</b></span>` : ""}
       </div>
       <div class="order-actions">
         <button class="btn btn-primary" data-reorder="${o.id}">↻ Order again</button>
+        <button class="btn btn-ghost" data-refill="${o.id}">🔔 Refill reminder</button>
         <a class="btn btn-ghost" href="https://wa.me/${typeof SITE !== "undefined" ? SITE.wa : ""}?text=${encodeURIComponent("Hi! I have a question about order " + o.id)}" target="_blank" rel="noopener">💬 Ask about this order</a>
       </div>
     </article>`;
@@ -101,6 +106,14 @@ function render() {
 }
 
 $("#ordersList").addEventListener("click", e => {
+  const r = e.target.closest("[data-refill]");
+  if (r) {
+    const o = orders.find(x => x.id === r.dataset.refill);
+    const due = o && o.delivery ? o.delivery : "30 din baad";
+    const msg = `🔔 *Refill reminder*\n\nOrder ${r.dataset.refill} ki medicines khatam ho rahi hain.\nDelivery ${due}. Please mera next refill ready karein.`;
+    window.open(`https://wa.me/${typeof SITE !== "undefined" ? SITE.wa : ""}?text=${encodeURIComponent(msg)}`, "_blank");
+    return;
+  }
   const b = e.target.closest("[data-reorder]");
   if (!b) return;
   const o = orders.find(x => x.id === b.dataset.reorder);
