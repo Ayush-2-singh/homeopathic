@@ -79,6 +79,12 @@ const PRICES = [
   {n:"Premium", p:"₹1,49,999", d:"One-time · full HealthMug-style platform", tag:"", f:["Everything in Growth, plus:","Installable PWA + push notifications","Doctor consultation module","Shiprocket courier integration","Low-stock alerts + bulk CSV","Staff roles (admin/manager)","Wholesale / B2B pricing","1 year support included"], x:[]}
 ];
 
+const COUPONS = {
+  FIRST25: {code:"FIRST25", type:"pct",  val:25, max:150, min:199, label:"25% off first order (max ₹150)"},
+  SAVE50:  {code:"SAVE50",  type:"flat", val:50, max:50,  min:499, label:"₹50 off above ₹499"},
+  CARE10:  {code:"CARE10",  type:"pct",  val:10, max:200, min:799, label:"10% off orders above ₹799"}
+};
+
 const REVIEWS = [
   {q:"Ordered <em>Nux Vomica 30C</em> at 3 PM, got it by 7 PM. The doctor even called to check my acidity — never seen a pharmacy do that.", n:"Priya S.", c:"Varanasi", em:"👩", r:5},
   {q:"My mother's <em>knee pain</em> improved after 3 weeks on their suggested course. The symptom checker recommended exactly what the doctor later prescribed.", n:"Mohit G.", c:"Allahabad", em:"👨", r:5},

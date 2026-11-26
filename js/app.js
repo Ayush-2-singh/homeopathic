@@ -288,12 +288,17 @@ function renderCart(){
     </div>`;
   }).join("");
   const {mrp, sp, sav} = cartTotals();
+  const pay = payable();
   const pct = Math.min(100, Math.round(sp/FREE_MIN*100));
   foot.innerHTML = `
-    <div class="free-bar">${sp>=FREE_MIN?"🎉 <b>Yay! Free delivery unlocked</b>":"Add <b>"+fmt(FREE_MIN-sp)+"</b> more for <b>FREE delivery</b>"}</div>
+    <div class="free-bar">${sp>=FREE_MIN?"🎉 <b>Free delivery unlocked</b>":"Add <b>"+fmt(FREE_MIN-sp)+"</b> more for <b>FREE delivery</b>"}</div>
     <div class="free-track"><div class="free-fill" style="width:${pct}%"></div></div>
-    <div class="cart-total"><span>Total</span><span>${fmt(sp)}<small>MRP ${fmt(mrp)} · You save ${fmt(sav)}</small></span></div>
-    <div class="save-note">🔥 You're saving ${Math.round(sav/mrp*100)}% on this order</div>
+    <div class="pay-row"><span>Delivery${pay.city?" to "+pay.city:""}</span><b>${pay.fee?fmt(pay.fee):"FREE"}</b></div>
+    <div class="pay-row small"><span>Arrives by</span>${pay.date?`<b>${pay.date}</b>`:`<button class="link-btn" onclick="openPin()">Check PIN</button>`}</div>
+    <div class="pay-row"><span>Coupon</span>${coupon?`<b class="ok">${coupon} −${fmt(pay.cOff)}</b> <button class="link-btn" onclick="clearCoupon()">remove</button>`:`<button class="link-btn" onclick="openCoupon()">Apply code</button>`}</div>
+    ${wallet>0?`<div class="pay-row"><span>Wallet ${fmt(wallet)}</span><label class="wcheck"><input type="checkbox" ${useWallet?"checked":""} onchange="toggleWallet(this.checked)"> use</label></div>`:""}
+    <div class="cart-total"><span>Total</span><span>${fmt(pay.total)}<small>MRP ${fmt(mrp)} · You save ${fmt(sav+pay.cOff+pay.wUse)}</small></span></div>
+    <div class="save-note">🔥 You're saving ${Math.round((sav+pay.cOff+pay.wUse)/(mrp||1)*100)}% on this order</div>
     <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="openCheckout()">Proceed to Checkout →</button>
     <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="waOrder()">💬 Order on WhatsApp</button>`;
 }
@@ -326,7 +331,7 @@ function addToCart(id,btn,pot,pk){
 function toggleCart(){ $("#cart").classList.toggle("on"); $("#overlay").classList.toggle("on"); document.body.style.overflow=$("#cart").classList.contains("on")?"hidden":""; }
 function waOrder(){
   if(!cart.length){toast("🛒 Cart is empty");return;}
-  const msg="🛒 *New Order Request*\n\n"+cart.map(i=>`• ${M[i.id].n} (${i.pot||""} ${i.pk||""}) × ${i.q} = ${fmt(M[i.id].p*i.q)}`).join("\n")+"\n\n💰 Total: "+fmt(cartTotals().sp)+"\n\nPlease confirm availability 🙏";
+  const msg="🛒 *New Order Request*\n\n"+cart.map(i=>`• ${M[i.id].n} (${i.pot||""} ${i.pk||""}) × ${i.q} = ${fmt(M[i.id].p*i.q)}`).join("\n")+"\n\n💰 Total: "+fmt(payable().total)+"\n\nPlease confirm availability 🙏";
   window.open(waLink(msg),"_blank");
 }
 $("#cartBtn").addEventListener("click",toggleCart);
@@ -337,11 +342,11 @@ $("#overlay").addEventListener("click",toggleCart);
    ============================================================ */
 function openCheckout(){
   if(!cart.length){ toast("🛒 Your cart is empty"); return; }
-  const t = cartTotals();
+  const t = cartTotals(), pay = payable();
   openSheet(`
     <button class="modal-x" onclick="closeModal()">✕</button>
     <h2 class="sheet-h">Checkout</h2>
-    <p class="sheet-sub">Cash on Delivery or UPI · free delivery above ${fmt(FREE_MIN)}</p>
+    <p class="sheet-sub">Cash on Delivery or UPI · ${pay.date?`delivery by <b style="color:var(--mint)">${pay.date}</b>`:`free delivery above ${fmt(FREE_MIN)}`}</p>
     <form id="coForm" novalidate>
       <div class="form-2">
         <div class="f-field"><label>Full name</label><input id="coName" placeholder="Ramesh Kumar" autocomplete="name"></div>
@@ -349,9 +354,14 @@ function openCheckout(){
       </div>
       <div class="f-field"><label>Delivery address</label><textarea id="coAddr" placeholder="House / street / landmark"></textarea></div>
       <div class="form-2">
-        <div class="f-field"><label>City</label><input id="coCity" value="Varanasi"></div>
-        <div class="f-field"><label>PIN code</label><input id="coPin" inputmode="numeric" maxlength="6" placeholder="221001"></div>
+        <div class="f-field"><label>City</label><input id="coCity" value="${pay.city||"Varanasi"}"></div>
+        <div class="f-field"><label>PIN code</label><input id="coPin" inputmode="numeric" maxlength="6" value="${PIN}" placeholder="221001"></div>
       </div>
+      <div class="pin-res" id="coPinRes">${pay.date?`🚚 Delivering to <b>${pay.city}</b> by <b>${pay.date}</b>`:"Set a PIN code to see the delivery date"}</div>
+      <div class="f-field" style="margin-top:12px"><label>Coupon</label>
+        <div class="pay-row" style="padding:0"><span>${coupon?`<b class="ok">${coupon}</b> applied · you save ${fmt(pay.cOff)}`:"No coupon applied"}</span><button type="button" class="link-btn" onclick="openCoupon()">${coupon?"change":"apply code"}</button></div>
+      </div>
+      ${wallet>0?`<div class="f-field"><label>Wallet balance</label><label class="wcheck"><input type="checkbox" id="coWallet" ${useWallet?"checked":""}> Use ${fmt(wallet)} (max 20% of order)</label></div>`:""}
       <div class="f-field"><label>Payment</label>
         <div class="pay-opt" id="coPay">
           <button type="button" class="opt sel" data-pay="COD">💵 Cash on Delivery</button>
@@ -360,10 +370,12 @@ function openCheckout(){
       </div>
       <div style="margin:18px 0 6px">
         ${cart.map(i=>`<div class="ord-item"><span>${M[i.id].n} <small style="color:var(--muted)">(${i.pot} ${i.pk}) × ${i.q}</small></span><b>${fmt(M[i.id].p*i.q)}</b></div>`).join("")}
-        <div class="ord-total"><span>Total</span><span>${fmt(t.sp)}</span></div>
-        ${t.sp>=FREE_MIN
-          ? `<div class="save-note">🎉 Free delivery · you save ${fmt(t.sav)} vs MRP</div>`
-          : `<div class="free-bar" style="margin-top:8px">Add <b>${fmt(FREE_MIN-t.sp)}</b> more for free delivery</div>`}
+        <div class="pay-row"><span>Delivery${pay.city?" to "+pay.city:""}</span><b>${pay.fee?fmt(pay.fee):"FREE"}</b></div>
+        ${pay.cOff?`<div class="pay-row"><span>Coupon ${coupon}</span><b class="ok">−${fmt(pay.cOff)}</b></div>`:""}
+        ${pay.wUse?`<div class="pay-row"><span>Wallet</span><b class="ok">−${fmt(pay.wUse)}</b></div>`:""}
+        <div class="ord-total"><span>Total</span><span>${fmt(pay.total)}</span></div>
+        ${t.sav+pay.cOff+pay.wUse>0?`<div class="save-note">🎉 You save ${fmt(t.sav+pay.cOff+pay.wUse)} vs MRP</div>`:""}
+        ${t.sp<FREE_MIN?`<div class="free-bar" style="margin-top:8px">Add <b>${fmt(FREE_MIN-t.sp)}</b> more for free delivery</div>`:""}
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center"><span class="shine"></span>Place Order on WhatsApp</button>
       <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:12px">We confirm every order on WhatsApp before dispatch.</p>
@@ -374,6 +386,14 @@ function openCheckout(){
     b.classList.add("sel");
   });
   $("#coForm").addEventListener("submit", e=>{ e.preventDefault(); placeOrder(); });
+  $("#coPin").addEventListener("input", e=>{
+    const v = e.target.value.replace(/[^0-9]/g,"");
+    const est = deliveryEstimate(v);
+    const box = $("#coPinRes");
+    if(box) box.innerHTML = est ? `🚚 Delivering to <b>${est.city}</b> by <b>${est.date}</b>` : "Type all 6 digits to see the delivery date";
+  });
+  const cw = $("#coWallet");
+  if(cw) cw.addEventListener("change", e=>{ useWallet = e.target.checked; openCheckout(); });
 }
 function placeOrder(){
   const name = $("#coName").value.trim();
@@ -385,10 +405,12 @@ function placeOrder(){
   if(name.length < 2){ toast("⚠️ Please enter your name"); return; }
   if(phone.replace(/\D/g,"").length < 10){ toast("⚠️ Enter a valid 10-digit number"); return; }
   if(addr.length < 6){ toast("⚠️ Please enter your full address"); return; }
-  if(!/^\d{6}$/.test(pin)){ toast("⚠️ PIN code must be 6 digits"); return; }
-  const t = cartTotals();
+  if(!pinZone(pin)){ toast("⚠️ Enter a valid 6-digit PIN code"); return; }
+  const t = cartTotals(), p = payable();
+  const est = deliveryEstimate(pin);
   const id = "SH-" + Date.now().toString(36).toUpperCase().slice(-6);
-  const order = { id, name, phone, addr, city, pin, pay, items: cart.map(i=>({...i})), total: t.sp, sav: t.sav, at: new Date().toISOString() };
+  const cashback = Math.round(p.total * 0.02);
+  const order = { id, name, phone, addr, city: city || (est ? est.city : ""), pin, pay, items: cart.map(i=>({...i})), subtotal: t.sp, fee: p.fee, coupon: coupon || "", off: p.cOff, wallet: p.wUse, total: p.total, cashback, delivery: est ? est.date : "", sav: t.sav + p.cOff + p.wUse, at: new Date().toISOString() };
   try {
     const all = JSON.parse(localStorage.getItem("sh_orders")||"[]");
     all.unshift(order);
@@ -396,8 +418,17 @@ function placeOrder(){
   } catch(e){}
   const msg = `🧾 *New Order ${id}*\n\n` +
     order.items.map(i=>`• ${M[i.id].n} (${i.pot} ${i.pk}) × ${i.q} = ${fmt(M[i.id].p*i.q)}`).join("\n") +
-    `\n\n💰 Total: ${fmt(t.sp)}\n💳 Payment: ${pay}\n\n👤 ${name}\n📞 ${phone}\n📍 ${addr}, ${city} – ${pin}\n\nPlease confirm my order 🙏`;
-  cart = []; saveCart();
+    `\n\nSubtotal: ${fmt(t.sp)}` +
+    `\nDelivery: ${p.fee ? fmt(p.fee) : "FREE"}` +
+    (p.cOff ? `\nCoupon ${coupon}: -${fmt(p.cOff)}` : "") +
+    (p.wUse ? `\nWallet: -${fmt(p.wUse)}` : "") +
+    `\n💰 Total: ${fmt(p.total)}\n💳 Payment: ${pay}` +
+    (est ? `\n🚚 Delivery by: ${est.date}` : "") +
+    `\n\n👤 ${name}\n📞 ${phone}\n📍 ${addr}, ${city || order.city} – ${pin}\n\nPlease confirm my order 🙏`;
+  creditWallet(cashback);
+  cart = []; coupon = null; useWallet = false;
+  try { localStorage.removeItem("sh_coupon"); } catch(e){}
+  saveCart();
   window.open(waLink(msg),"_blank");
   openSheet(`
     <button class="modal-x" onclick="closeModal()">✕</button>
@@ -409,7 +440,8 @@ function placeOrder(){
         ${order.items.map(i=>`<div class="ord-item"><span>${M[i.id].n} × ${i.q}</span><b>${fmt(M[i.id].p*i.q)}</b></div>`).join("")}
         <div class="ord-total"><span>Total (${pay})</span><span>${fmt(order.total)}</span></div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Delivering to ${order.addr}, ${order.city} – ${order.pin}</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Delivering to ${order.addr}, ${order.city} – ${order.pin}${order.delivery?` · by <b style="color:var(--mint)">${order.delivery}</b>`:""}</p>
+      ${order.cashback?`<p style="font-size:13px;color:var(--mint);margin-bottom:16px">🎁 ${fmt(order.cashback)} cashback added to your wallet</p>`:""}
       <a class="btn btn-primary" style="width:100%;justify-content:center" href="orders.html"><span class="shine"></span>📦 Track this order</a>
       <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="closeModal()">Continue shopping</button>
     </div>`, "single");
@@ -524,6 +556,8 @@ function openModal(id){
   const m=M[id]; if(!m) return;
   mPot=m.pot[1]||m.pot[0]; mPk=m.pk[0];
   const disc=Math.round((1-m.p/m.mrp)*100);
+  const est = deliveryEstimate(PIN);
+  const sims = MEDS.filter(x=>x.id!==m.id && x.sym.some(s=>m.sym.includes(s))).sort((a,b)=>a.p-b.p).slice(0,2);
   $("#modalBox").innerHTML = `
     <button class="modal-x" onclick="closeModal()">✕</button>
     <div class="modal-img"><div class="halo"></div>${m.em}</div>
@@ -544,6 +578,8 @@ function openModal(id){
         <button class="btn btn-primary" onclick="addToCart('${m.id}',null,mPot,mPk);closeModal()"><span class="shine"></span>Add to Cart</button>
         <button class="btn btn-gold" onclick="open('${waLink("Hi! I want to order *"+m.n+"* ("+mPot+" "+mPk+")")}','_blank')">💬 WhatsApp</button>
       </div>
+      <div class="mdeliv">${est?`🚚 Delivery by <b style="color:var(--mint)">${est.date}</b> to ${est.city}`:`<button class="link-btn" onclick="openPin()">Check delivery date</button>`} · 💵 COD</div>
+      ${sims.length?`<div class="sim"><div class="sim-t">You may also need</div><div class="sim-row">${sims.map(x=>`<div class="sim-card" onclick="event.stopPropagation();openModal('${x.id}')"><span class="em">${x.em}</span><span><span class="nm">${x.n}</span><br><span class="pr">${fmt(x.p)}</span></span></div>`).join("")}</div></div>`:""}
       <p style="font-size:12.5px;color:var(--muted);margin-top:16px">🚚 Free delivery above ₹499 · 💵 COD available · 🔒 100% genuine</p>
     </div>`;
   $("#modalBox").className = "modal-box";
@@ -638,5 +674,208 @@ $("#waCta").href = waLink("Hi Sanjeevani Homeo! I want to know more 💚");
 })();
 
 /* preloader + init */
-renderCart();
 addEventListener("load",()=>setTimeout(()=>$("#preloader").classList.add("done"),600));
+
+/* ============================================================
+   DELIVERY PIN + DATE PROMISE
+   ============================================================ */
+const PIN_CITIES = {
+  "110":"Delhi","122":"Gurugram","201":"Noida","160":"Chandigarh","141":"Ludhiana","144":"Jalandhar","180":"Jammu","190":"Srinagar","248":"Dehradun",
+  "221":"Varanasi","226":"Lucknow","211":"Prayagraj","208":"Kanpur","282":"Agra","273":"Gorakhpur",
+  "302":"Jaipur","313":"Udaipur","342":"Jodhpur","380":"Ahmedabad","390":"Vadodara","395":"Surat",
+  "400":"Mumbai","411":"Pune","440":"Nagpur","452":"Indore","462":"Bhopal",
+  "500":"Hyderabad","520":"Vijayawada","530":"Visakhapatnam","560":"Bengaluru","570":"Mysuru",
+  "600":"Chennai","620":"Tiruchirappalli","641":"Coimbatore","682":"Kochi","695":"Thiruvananthapuram",
+  "700":"Kolkata","751":"Bhubaneswar","781":"Guwahati","800":"Patna","834":"Ranchi"
+};
+const PIN_METRO = ["110","122","201","400","411","500","560","600","700","302","380","160"];
+let PIN = "";
+try { PIN = localStorage.getItem("sh_pin") || ""; } catch(e){ PIN = ""; }
+
+function pinZone(raw){
+  const p = String(raw||"").replace(/[^0-9]/g,"").slice(0,6);
+  if(p.length !== 6) return null;
+  const city = PIN_CITIES[p.slice(0,3)] || "";
+  const local = p.indexOf("221") === 0;
+  const metro = PIN_METRO.indexOf(p.slice(0,3)) > -1;
+  return { pin:p, city: city || ("PIN " + p), local, metro, days: local ? 0 : (metro ? 1 : 3) };
+}
+function dayLabel(d){
+  return d.toLocaleDateString("en-IN",{weekday:"short", day:"numeric", month:"short"});
+}
+function deliveryEstimate(raw){
+  const z = pinZone(raw);
+  if(!z) return null;
+  const now = new Date();
+  const d = new Date(now.getTime());
+  if(z.local){
+    if(now.getHours() >= 16) d.setDate(d.getDate()+1);
+  } else {
+    d.setDate(d.getDate() + z.days);
+  }
+  if(d.getDay() === 0) d.setDate(d.getDate()+1);
+  return { pin:z.pin, city:z.city, local:z.local, date:dayLabel(d) };
+}
+function paintPin(){
+  const el = document.getElementById("pinLabel");
+  if(!el) return;
+  const e = deliveryEstimate(PIN);
+  el.innerHTML = e ? "<b>" + e.city + "</b> <span class=\"p\">" + e.pin + "</span>" : "Set delivery PIN";
+}
+function openPin(){
+  const e = deliveryEstimate(PIN);
+  openSheet(`
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <h2 class="sheet-h">📍 Delivery check</h2>
+    <p class="sheet-sub">Enter your PIN code — we deliver to 19,000+ PIN codes across India.</p>
+    <div class="f-field"><label>PIN code</label><input id="pinInput" inputmode="numeric" maxlength="6" value="${e?e.pin:""}" placeholder="221001"></div>
+    <div class="pin-res" id="pinRes"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px" onclick="applyPin()">Save PIN</button>`, "single");
+  const inp = document.getElementById("pinInput");
+  inp.addEventListener("input", previewPin);
+  inp.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); applyPin(); } });
+  previewPin();
+  inp.focus();
+}
+function previewPin(){
+  const inp = document.getElementById("pinInput");
+  const box = document.getElementById("pinRes");
+  if(!inp || !box) return;
+  const e = deliveryEstimate(inp.value);
+  box.innerHTML = e
+    ? "✅ Delivering to <b>" + e.city + "</b> · by <b>" + e.date + "</b>" + (e.local ? " (same-day before 4 PM)" : " by courier")
+    : "Type all 6 digits to check your delivery date.";
+}
+function applyPin(){
+  const e = deliveryEstimate(document.getElementById("pinInput").value);
+  if(!e){ toast("⚠️ Enter a valid 6-digit PIN code"); return; }
+  PIN = e.pin;
+  try { localStorage.setItem("sh_pin", PIN); } catch(err){}
+  paintPin(); closeModal(); renderCart();
+  toast("📍 Delivering to " + e.city + " · by " + e.date);
+}
+
+/* ============================================================
+   COUPONS + WALLET
+   ============================================================ */
+let coupon = null;
+try {
+  const c = JSON.parse(localStorage.getItem("sh_coupon") || "null");
+  if(typeof c === "string" && COUPONS[c]) coupon = c;
+} catch(e){ coupon = null; }
+let wallet = 0;
+try { wallet = Math.max(0, Math.round(Number(localStorage.getItem("sh_wallet")) || 0)); } catch(e){ wallet = 0; }
+let useWallet = false;
+
+function couponOff(sp){
+  if(!coupon || !COUPONS[coupon]) return 0;
+  const c = COUPONS[coupon];
+  if(sp < c.min) return 0;
+  const off = c.type === "pct" ? Math.min(c.max || 1e9, Math.round(sp * c.val / 100)) : c.val;
+  return Math.min(off, sp);
+}
+function payable(){
+  const sp = cartTotals().sp;
+  const e = deliveryEstimate(PIN);
+  const fee = sp >= FREE_MIN ? 0 : (e && e.local ? 40 : 60);
+  const cOff = couponOff(sp);
+  const sub = Math.max(0, sp + fee - cOff);
+  const wUse = useWallet ? Math.min(wallet, Math.round(sub * 0.2)) : 0;
+  return { sp, fee, cOff, wUse, total: Math.max(0, sub - wUse), city: e ? e.city : "", date: e ? e.date : "" };
+}
+function applyCoupon(code){
+  const key = String(code||"").trim().toUpperCase();
+  const c = COUPONS[key];
+  if(!c){ toast("⚠️ That code doesn't exist"); return false; }
+  if(cartTotals().sp < c.min){ toast("⚠️ " + c.code + " needs a minimum order of " + fmt(c.min)); return false; }
+  coupon = key;
+  try { localStorage.setItem("sh_coupon", JSON.stringify(key)); } catch(e){}
+  closeModal(); renderCart();
+  if(!$("#cart").classList.contains("on")) toggleCart();
+  toast("🎟️ " + key + " applied · " + c.label);
+  return true;
+}
+function clearCoupon(){
+  coupon = null;
+  try { localStorage.removeItem("sh_coupon"); } catch(e){}
+  renderCart(); toast("Coupon removed");
+}
+function toggleWallet(on){ useWallet = !!on; renderCart(); }
+function creditWallet(n){
+  const v = Math.round(n);
+  if(v <= 0) return;
+  wallet += v;
+  try { localStorage.setItem("sh_wallet", String(wallet)); } catch(e){}
+}
+function openCoupon(){
+  openSheet(`
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <h2 class="sheet-h">🎟️ Apply coupon</h2>
+    <p class="sheet-sub">One code per order. Wallet cashback stacks on top.</p>
+    <div class="coupon-box">
+      <input id="cpInput" placeholder="FIRST25" autocomplete="off" maxlength="12">
+      <button class="btn btn-primary" style="padding:11px 18px" onclick="applyCoupon(document.getElementById('cpInput').value)">Apply</button>
+    </div>
+    <div class="sq-chips" style="padding:14px 0 0">
+      ${Object.keys(COUPONS).map(k=>`<button onclick="document.getElementById('cpInput').value='${k}';document.getElementById('cpInput').focus()">${k} · ${COUPONS[k].label}</button>`).join("")}
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:14px">Codes are checked on this device; the final discount is confirmed on WhatsApp.</p>`, "single");
+  const i = document.getElementById("cpInput");
+  i.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ ev.preventDefault(); applyCoupon(i.value); } });
+  i.focus();
+}
+
+/* ============================================================
+   SEARCH SUGGESTIONS + RECENT
+   ============================================================ */
+let recent = [];
+try {
+  const r = JSON.parse(localStorage.getItem("sh_recent") || "[]");
+  if(Array.isArray(r)) recent = r.filter(id => M[id]).slice(0,5);
+} catch(e){ recent = []; }
+
+function sqHide(){ const b = document.getElementById("sqList"); if(b){ b.hidden = true; b.innerHTML = ""; } }
+function sqPick(id){
+  recent = [id, ...recent.filter(x=>x !== id)].slice(0,5);
+  try { localStorage.setItem("sh_recent", JSON.stringify(recent)); } catch(e){}
+  sqHide(); openModal(id);
+}
+function sqRender(){
+  const box = document.getElementById("sqList"), input = document.getElementById("q");
+  if(!box || !input) return;
+  const q = input.value.trim().toLowerCase();
+  if(!q){
+    if(!recent.length){ sqHide(); return; }
+    box.hidden = false;
+    box.innerHTML = `<div class="sq-h">Recent searches</div><div class="sq-chips">${recent.map(id=>`<button onclick="sqPick('${id}')">${M[id].n}</button>`).join("")}</div>`;
+    return;
+  }
+  const list = MEDS.filter(m => [m.n, m.b, m.c, ...m.ind, ...m.sym].join(" ").toLowerCase().indexOf(q) > -1).slice(0,6);
+  box.hidden = false;
+  box.innerHTML = list.length
+    ? `<div class="sq-h">${list.length} match${list.length>1?"es":""}</div>` + list.map(m=>`
+        <div class="sq-row" onclick="sqPick('${m.id}')">
+          <span class="em">${m.em}</span>
+          <span class="nm">${m.n}<small>${m.b} · ${m.c}</small></span>
+          <span class="pr">${fmt(m.p)}</span>
+        </div>`).join("")
+    : `<div class="sq-empty">No match for “${q}” — <b style="color:var(--mint)">ask us on WhatsApp</b> and we'll source it.</div>`;
+}
+(function(){
+  const el = document.getElementById("q");
+  if(!el) return;
+  el.addEventListener("input", sqRender);
+  el.addEventListener("focus", sqRender);
+  el.addEventListener("keydown", e=>{
+    if(e.key === "Enter"){
+      const first = document.querySelector("#sqList .sq-row");
+      if(first){ e.preventDefault(); first.click(); }
+    }
+    if(e.key === "Escape") sqHide();
+  });
+  document.addEventListener("click", e=>{ if(!e.target.closest(".search-wrap")) sqHide(); });
+})();
+
+/* init extras */
+paintPin();
+renderCart();

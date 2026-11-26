@@ -508,6 +508,49 @@ footer{border-top:1px solid var(--line);padding:60px 24px 34px;background:linear
   .stage{transform:scale(.78)}
 }
 
+/* ---------- delivery, coupons, wallet, suggestions ---------- */
+.pin-pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:600;transition:.22s;max-width:250px;white-space:nowrap;overflow:hidden}
+.pin-pill:hover{border-color:var(--mint);color:var(--txt);transform:translateY(-2px)}
+.pin-pill svg{width:15px;height:15px;flex:0 0 auto;stroke:var(--mint)}
+.pin-pill b{color:var(--txt);font-weight:700}
+.pin-pill .p{color:var(--mint)}
+@media(max-width:1180px){.pin-pill{display:none}}
+.search-wrap{position:relative}
+.sq{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:70;background:#0b2018;border:1px solid var(--line);border-radius:18px;box-shadow:0 26px 60px rgba(0,0,0,.55);overflow:hidden}
+.sq-h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 16px 6px}
+.sq-row{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:.15s}
+.sq-row:hover{background:rgba(110,231,183,.09)}
+.sq-row .em{font-size:20px}
+.sq-row .nm{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq-row .nm small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.sq-row .pr{font-size:13px;color:var(--mint);font-weight:700}
+.sq-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 14px}
+.sq-chips button{font-size:12px;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.sq-chips button:hover{border-color:var(--mint);color:var(--txt)}
+.sq-empty{padding:14px 16px;font-size:13px;color:var(--muted)}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;padding:6px 0;color:var(--muted)}
+.pay-row b{color:var(--txt);font-weight:600}
+.pay-row b.ok{color:var(--mint)}
+.pay-row.small{font-size:12.5px}
+.link-btn{background:none;border:none;color:var(--mint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.wcheck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt)}
+.wcheck input{accent-color:#34d399;width:16px;height:16px}
+.coupon-box{display:flex;gap:8px;margin:6px 0 2px}
+.coupon-box input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--txt);font:inherit;font-size:14px;text-transform:uppercase}
+.coupon-box input:focus{outline:none;border-color:var(--mint)}
+.pin-res{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px;line-height:1.55}
+.pin-res b{color:var(--mint)}
+.mdeliv{font-size:12.5px;color:var(--muted);margin-top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sim{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sim-t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sim-row{display:flex;gap:10px;flex-wrap:wrap}
+.sim-card{flex:1;min-width:148px;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.sim-card:hover{border-color:var(--mint);transform:translateY(-2px)}
+.sim-card .em{font-size:20px}
+.sim-card .nm{font-size:12.5px;font-weight:600;line-height:1.3}
+.sim-card .pr{font-size:12px;color:var(--mint);font-weight:700}
+.lic{max-width:1240px;margin:14px auto 0;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7}
+
 /* ---------- order tracking ---------- */
 .track-wrap{max-width:960px;margin:auto;padding:132px 24px 80px}
 .track-wrap h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-1px;margin:10px 0 8px}

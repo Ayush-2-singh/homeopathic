@@ -8,7 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://homeo-prototype.vercel.app/">
 <link rel="stylesheet" href="css/styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Pharmacy","@id":"https://homeo-prototype.vercel.app/#pharmacy","name":"Sanjeevani Homeo","url":"https://homeo-prototype.vercel.app/","telephone":"+91 83814 65090","email":"care@sanjeevanihomeo.in","priceRange":"₹₹","currenciesAccepted":"INR","paymentAccepted":"Cash on Delivery, UPI","address":{"@type":"PostalAddress","streetAddress":"Shop 12, Golghar Main Road","addressLocality":"Varanasi","addressRegion":"Uttar Pradesh","postalCode":"221001","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":25.3176,"longitude":82.9739},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"20:00"}]},
+ {"@type":"WebSite","@id":"https://homeo-prototype.vercel.app/#website","url":"https://homeo-prototype.vercel.app/","name":"Sanjeevani Homeo","inLanguage":"en-IN","publisher":{"@id":"https://homeo-prototype.vercel.app/#pharmacy"},"potentialAction":{"@type":"SearchAction","target":"https://homeo-prototype.vercel.app/#shop?q={search_term_string}","query-input":"required name=search_term_string"}}
+]}
+</script>
 </head>
 <body>
 
@@ -34,6 +41,10 @@
       <a href="#pricing">Pricing</a>
     </div>
     <div class="nav-cta">
+      <button class="pin-pill" id="pinPill" onclick="openPin()" title="Check delivery date">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span id="pinLabel">Set delivery PIN</span>
+      </button>
       <button class="icon-btn" id="searchBtn" title="Search medicines">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       </button>
@@ -96,10 +107,13 @@
       <p>Everything a homeopathic family needs — dilutions, tinctures, biochemic tissue salts, tonics, ointments and ready care kits.</p>
     </div>
     <div class="shop-tools rv">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-        <input id="q" type="search" placeholder="Search medicine, brand or problem — Nux Vomica, SBL, acidity, hair fall…" autocomplete="off" aria-label="Search medicines">
-        <button class="clr" id="qClear" title="Clear search" hidden>✕</button>
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input id="q" type="search" placeholder="Search medicine, brand or problem — Nux Vomica, SBL, acidity, hair fall…" autocomplete="off" aria-label="Search medicines">
+          <button class="clr" id="qClear" title="Clear search" hidden>✕</button>
+        </div>
+        <div class="sq" id="sqList" hidden></div>
       </div>
       <div class="filter-row" id="catFilter"></div>
       <div class="filter-row" id="brandFilter"></div>
@@ -261,6 +275,7 @@
       <a class="as-link" onclick="openPolicy('about')">About Us</a><a class="as-link" onclick="openPolicy('contact')">Contact Us</a><a class="as-link" onclick="openPolicy('privacy')">Privacy Policy</a><a class="as-link" onclick="openPolicy('refund')">Refund Policy</a>
     </div>
   </div>
+  <p class="lic">Drug Licence: UP-VNS-20B-0471 · 21B-0472 · Pharmacist: Dr. Anjali Sharma (Reg. UP-4471) · GSTIN 09ABCDE1234F1Z5 · Prices inclusive of GST</p>
   <p class="disc-note">Homeopathic medicines are not a substitute for emergency medical care. Always consult a registered homeopathic practitioner before starting or changing treatment, and keep prescription medicines out of children's reach.</p>
   <div class="foot-bottom">
     <span>© 2026 Sanjeevani Homeo · Crafted with 🌿 in India</span>
