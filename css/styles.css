@@ -1,27 +1,30 @@
 /* ============================================================
    SANJEEVANI HOMEO — One-Page Prototype
-   Design system: dark luxe emerald + gold, glassmorphism,
+   Design system: warm ink, sage and sand — hand-mixed, low
    CSS 3D, particle canvas, scroll reveals, tilt & glow.
    ============================================================ */
 :root{
-  --bg:#04130d;
-  --bg2:#071f16;
-  --bg3:#0b2a1e;
-  --card:rgba(255,255,255,.055);
-  --card2:rgba(255,255,255,.09);
-  --line:rgba(255,255,255,.12);
-  --line2:rgba(255,255,255,.2);
-  --txt:#eef8f2;
-  --muted:#9fb8ac;
-  --mint:#6ee7b7;
-  --mint2:#34d399;
-  --green:#0fae6c;
-  --green-d:#0a7a4c;
-  --gold:#f2c069;
-  --gold-d:#d99a2b;
-  --rose:#ff8f9e;
+  /* warm ink base, sage accent, sand highlight — desaturated on purpose */
+  --bg:#121713;
+  --bg2:#161d18;
+  --bg3:#1b231d;
+  --card:rgba(240,235,225,.045);
+  --card2:rgba(240,235,225,.075);
+  --line:rgba(240,235,225,.13);
+  --line2:rgba(240,235,225,.22);
+  --txt:#efe9dd;
+  --muted:#a5a496;
+  --mint:#a9c5ab;
+  --mint2:#93b596;
+  --green:#5f8a6c;
+  --green-d:#41664f;
+  --gold:#d8bf8d;
+  --gold-d:#b1945c;
+  --rose:#c78f83;
+  --clay:#bf8064;
+  --ink:#151d17;
   --r:18px;
-  --sh:0 20px 60px rgba(0,0,0,.45);
+  --sh:0 18px 44px rgba(8,10,8,.5);
   --font:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font2:"Sora",var(--font);
 }
@@ -30,6 +33,7 @@ html{scroll-behavior:smooth}
 body{
   font-family:var(--font);background:var(--bg);color:var(--txt);
   overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(120% 80% at 50% -35%,#1a231c 0%,transparent 60%);
 }
 ::selection{background:var(--mint);color:#03291c}
 ::-webkit-scrollbar{width:10px}
@@ -608,3 +612,50 @@ footer{border-top:1px solid var(--line);padding:60px 24px 34px;background:linear
 .recent-card .em{font-size:20px}
 .recent-card .nm{font-size:12.5px;font-weight:600}
 .recent-card .pr{font-size:12px;color:var(--mint);font-weight:700}
+
+/* ============================================================
+   PALETTE PASS — warm ink, sage & sand
+   Flattens neon gradients, coloured glows and cold glass so the
+   store reads like a printed pharmacy label, not a demo theme.
+   ============================================================ */
+::selection{background:var(--mint);color:var(--ink)}
+::-webkit-scrollbar-thumb{background:#39473c;border-radius:99px}
+.aurora{background:radial-gradient(90% 60% at 78% -8%,#1d2b22 0%,transparent 58%),
+  radial-gradient(80% 60% at -8% 28%,#182219 0%,transparent 55%),var(--bg)}
+.blob{opacity:.30;filter:blur(110px)}
+.blob.b1{background:rgba(95,138,108,.10)}
+.blob.b2{background:rgba(216,191,141,.06)}
+.blob.b3{background:rgba(95,138,108,.07)}
+.gridline{opacity:.18;background-image:linear-gradient(rgba(239,233,221,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(239,233,221,.05) 1px,transparent 1px)}
+#progress{background:var(--mint);box-shadow:none;height:2px}
+nav.scrolled{background:rgba(18,23,19,.92)}
+.mobile-menu{background:rgba(18,23,19,.97)}
+.logo .mark{background:#22322a;box-shadow:inset 0 0 0 1px rgba(239,233,221,.09);border-radius:12px}
+.logo .mark::after{opacity:.12}
+.logo small{color:var(--mint)}
+.cart-badge{background:var(--clay);color:#17100c}
+.btn{letter-spacing:.1px}
+.btn .shine{display:none}
+.btn-primary{background:var(--mint);color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn-primary:hover{background:#b8d0b9;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.btn-gold{background:var(--gold);color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn-gold:hover{background:#e2cb9d}
+.grad{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;
+  -webkit-text-fill-color:currentColor!important;color:var(--gold)!important}
+.mobile-menu a.btn-primary,.mobile-menu a.btn-primary:hover{color:var(--ink)}
+.mobile-menu a.btn-gold,.mobile-menu a.btn-gold:hover{color:var(--ink)}
+.hero-copy h1 .out{-webkit-text-stroke-color:rgba(239,233,221,.5)}
+.pill .dot{box-shadow:none}
+.face{background:linear-gradient(160deg,rgba(239,233,221,.10),rgba(239,233,221,.02))}
+.brand-chip .bic{background:rgba(169,197,171,.08)}
+.add,.opt.sel,.chip.sel,.slot.sel,.fchip.on,.success-ic,#toast .tic{
+  background:var(--mint);color:var(--ink);box-shadow:none;border-color:transparent}
+.badge.off{background:var(--clay);color:#170f0b}
+.badge.best{background:var(--gold);color:var(--ink)}
+.price-card .tag{background:var(--gold);color:var(--ink)}
+.price-card li.off::before{color:#c96b5f}
+.qty button:hover{background:var(--mint);color:var(--ink)}
+.modal-x:hover{background:var(--clay);color:#170f0b}
+#cart{background:linear-gradient(180deg,#171f19,#121713)}
+.wcheck input{accent-color:var(--green)}
