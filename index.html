@@ -20,7 +20,7 @@
 <body>
 
 <!-- preloader -->
-<div id="preloader"><div class="leaf-loader">🌿</div></div>
+<div id="preloader"><div class="leaf-loader"><img src="images/hero-banner.jpg" alt="" style="width:80px;height:45px;object-fit:cover;border-radius:8px"></div></div>
 
 <!-- ambient -->
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -32,41 +32,39 @@
 <!-- nav -->
 <nav id="nav">
   <div class="nav-in">
-    <a href="#home" class="logo"><span class="mark">🌿</span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
+    <a href="#home" class="logo"><span class="mark"><img src="images/medicine-bottle.jpg" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:6px"></span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
     <div class="nav-links">
       <a href="#shop">Shop</a>
       <a href="#diseases">Disease Care</a>
       <a href="#checker">Symptom Checker</a>
       <a href="#consult">Consult a Doctor</a>
-      <a href="#pricing">Pricing</a>
     </div>
     <div class="nav-cta">
       <button class="pin-pill" id="pinPill" onclick="openPin()" title="Check delivery date">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
         <span id="pinLabel">Set delivery PIN</span>
       </button>
-      <button class="icon-btn" id="searchBtn" title="Search medicines">
+      <button class="icon-btn" id="searchBtn" title="Search medicines" aria-label="Search medicines">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       </button>
-      <button class="icon-btn" id="wishBtn" title="Wishlist" onclick="openWishlist()">
+      <button class="icon-btn" id="wishBtn" title="Wishlist" aria-label="Wishlist" onclick="openWishlist()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
       </button>
-      <button class="icon-btn" id="cartBtn" title="Cart">
+      <button class="icon-btn" id="cartBtn" title="Cart" aria-label="Cart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6"/></svg>
         <span class="cart-badge" id="cartBadge">0</span>
       </button>
-      <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
+      <button class="hamburger" id="ham" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </div>
 </nav>
 <div class="mobile-menu" id="mMenu">
-  <a href="#shop">🛍️ Shop Medicines</a>
-  <a href="#diseases">🩺 Disease Care</a>
-  <a href="#checker">🔍 Symptom Checker</a>
-  <a href="#consult">🧑‍⚕️ Consult a Doctor</a>
-  <a href="#pricing">💎 Pricing</a>
-  <a href="#shop" onclick="setTimeout(()=>document.querySelector('#q').focus(),600)">🔎 Search</a>
-  <a class="btn btn-primary" style="margin-top:18px;font-size:17px" href="https://wa.me/918381465090?text=Hi%20Sanjeevani%20Homeo!%20I%20want%20to%20order%20medicines." target="_blank" rel="noopener">💬 Order on WhatsApp</a>
+  <a href="#shop">Shop Medicines</a>
+  <a href="#diseases">Disease Care</a>
+  <a href="#checker">Symptom Checker</a>
+  <a href="#consult">Consult a Doctor</a>
+  <a href="#shop" onclick="setTimeout(()=>document.querySelector('#q').focus(),600)">Search</a>
+  <a class="btn btn-primary" style="margin-top:18px;font-size:17px" href="https://wa.me/918381465090?text=Hi%20Sanjeevani%20Homeo!%20I%20want%20to%20order%20medicines." target="_blank" rel="noopener">Order on WhatsApp</a>
 </div>
 
 <!-- ============ HERO ============ -->
@@ -90,7 +88,8 @@
     <div class="hero-3d">
       <div class="hero-ring"></div>
       <div class="hero-ring r2"></div>
-      <div class="stage" id="carousel"></div>
+      <img src="images/hero-banner.jpg" alt="Premium homeopathic pharmacy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;border-radius:20px;z-index:0;pointer-events:none">
+      <div class="stage" id="carousel" style="position:relative;z-index:1"></div>
     </div>
   </div>
 </header>
@@ -117,6 +116,17 @@
       </div>
       <div class="filter-row" id="catFilter"></div>
       <div class="filter-row" id="brandFilter"></div>
+      <div class="filter-row" id="priceFilter"></div>
+      <div class="sort-row">
+        <label for="sortSel" class="sr-only">Sort</label>
+        <select id="sortSel" aria-label="Sort medicines">
+          <option value="pop">Sort: Popular</option>
+          <option value="name">Sort: Name A–Z</option>
+          <option value="price-asc">Sort: Price low to high</option>
+          <option value="price-desc">Sort: Price high to low</option>
+          <option value="disc">Sort: Biggest discount</option>
+        </select>
+      </div>
     </div>
 
     <div class="cat-grid" id="catGrid"></div>
@@ -137,10 +147,10 @@
     <div class="recent-wrap" id="recentWrap"></div>
 
     <div class="trust rv">
-      <div><i>🏆</i><span>100% genuine<small>Schwabe, SBL, B. Jain</small></span></div>
-      <div><i>🚚</i><span>Free above ₹499<small>Same-day in Varanasi</small></span></div>
-      <div><i>💵</i><span>COD available<small>Also UPI on delivery</small></span></div>
-      <div><i>🧑‍⚕️</i><span>Pharmacist-checked<small>Every order verified</small></span></div>
+      <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M20 6 9 17l-5-5"/></svg></i><span>100% genuine<small>Schwabe, SBL, B. Jain</small></span></div>
+      <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M3 7h13v10H3zM16 10h4l2 3v4h-6V10z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></i><span>Free above ₹499<small>Same-day in Varanasi</small></span></div>
+      <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i><span>COD available<small>Also UPI on delivery</small></span></div>
+      <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></i><span>Pharmacist-checked<small>Every order verified</small></span></div>
     </div>
   </div>
 </section>
@@ -220,18 +230,6 @@
   </div>
 </section>
 
-<!-- ============ PRICING ============ -->
-<section id="pricing">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kick">Transparent Pricing</span>
-      <h2>Pick your <span class="grad">store plan</span></h2>
-      <p>For clinic owners &amp; franchise partners — three honest packages, one-time pricing, no hidden charges.</p>
-    </div>
-    <div class="price-grid" id="priceGrid"></div>
-  </div>
-</section>
-
 <!-- ============ TESTIMONIALS ============ -->
 <section id="reviews" style="padding-top:20px">
   <div class="wrap">
@@ -260,7 +258,7 @@
 <footer>
   <div class="foot-grid">
     <div>
-      <a href="#home" class="logo" style="margin-bottom:16px"><span class="mark">🌿</span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
+      <a href="#home" class="logo" style="margin-bottom:16px"><span class="mark"><img src="images/medicine-bottle.jpg" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:6px"></span><span>Sanjeevani<small>Homeo Pharmacy</small></span></a>
       <p style="margin-top:14px">Shop 12, Golghar Main Road, Varanasi, Uttar Pradesh 221001<br><br>📞 +91 83814 65090<br>✉️ care@sanjeevanihomeo.in</p>
     </div>
     <div>
@@ -279,7 +277,7 @@
   <p class="lic">Drug Licence: UP-VNS-20B-0471 · 21B-0472 · Pharmacist: Dr. Anjali Sharma (Reg. UP-4471) · GSTIN 09ABCDE1234F1Z5 · Prices inclusive of GST</p>
   <p class="disc-note">Homeopathic medicines are not a substitute for emergency medical care. Always consult a registered homeopathic practitioner before starting or changing treatment, and keep prescription medicines out of children's reach.</p>
   <div class="foot-bottom">
-    <span>© 2026 Sanjeevani Homeo · Crafted with 🌿 in India</span>
+    <span>© 2026 Sanjeevani Homeo · Crafted in India</span>
     <div class="pay"><span>💵 COD</span><span>UPI</span><span>VISA</span><span>MC</span><span>RuPay</span></div>
   </div>
 </footer>

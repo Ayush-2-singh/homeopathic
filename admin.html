@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjeevani Homeo — Admin</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  body{background:#0b1410;color:#e8f0ea;font-family:system-ui,sans-serif;margin:0}
+  .admin{max-width:1100px;margin:0 auto;padding:24px}
+  .login{max-width:360px;margin:80px auto;padding:32px;background:#171f19;border:1px solid #2a3a32;border-radius:16px}
+  .login h1{margin:0 0 8px;font-size:22px}
+  .login p{color:#9bb0a3;font-size:13px;margin:0 0 20px}
+  .login input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2a3a32;background:#0f1814;color:#e8f0ea;margin-bottom:12px}
+  .login button{width:100%;padding:10px;border-radius:8px;border:0;background:#3fa37a;color:#fff;font-weight:600;cursor:pointer}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #2a3a32;background:#121713;position:sticky;top:0}
+  .topbar h1{margin:0;font-size:18px}
+  .topbar button{padding:8px 14px;border-radius:8px;border:1px solid #2a3a32;background:#171f19;color:#e8f0ea;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+  .stat{background:#171f19;border:1px solid #2a3a32;border-radius:12px;padding:16px}
+  .stat .n{font-size:26px;font-weight:700;color:#3fa37a}
+  .stat .l{font-size:12px;color:#9bb0a3;margin-top:4px}
+  .card{background:#171f19;border:1px solid #2a3a32;border-radius:12px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 8px;border-bottom:1px solid #2a3a32;text-align:left}
+  th{color:#9bb0a3;font-weight:600}
+  input.cell{width:70px;padding:4px 6px;border-radius:6px;border:1px solid #2a3a32;background:#0f1814;color:#e8f0ea}
+  .btn{padding:6px 10px;border-radius:6px;border:0;background:#3fa37a;color:#fff;cursor:pointer;font-size:12px}
+  .btn.ghost{background:#2a3a32}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{padding:8px 14px;border-radius:8px;border:1px solid #2a3a32;background:#171f19;color:#9bb0a3;cursor:pointer}
+  .tab.on{background:#3fa37a;color:#fff;border-color:#3fa37a}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{font-size:11px}}
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <h1>🌿 Sanjeevani Homeo</h1>
+  <p>Admin panel — enter password to continue.</p>
+  <input id="pw" type="password" placeholder="Password">
+  <button onclick="login()">Sign in</button>
+  <p id="err" style="color:#e07070;font-size:12px;margin-top:8px;display:none">Wrong password</p>
+</div>
+
+<div id="app" style="display:none">
+  <div class="topbar">
+    <h1>🌿 Sanjeevani Homeo — Admin</h1>
+    <button onclick="logout()">Sign out</button>
+  </div>
+  <div class="admin">
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <button class="tab on" data-tab="products" onclick="switchTab('products')">Products</button>
+      <button class="tab" data-tab="orders" onclick="switchTab('orders')">Orders</button>
+      <button class="tab" data-tab="reviews" onclick="switchTab('reviews')">Reviews</button>
+    </div>
+    <div id="productsTab" class="card"><h2>Products</h2><div id="productsTable"></div></div>
+    <div id="ordersTab" class="card" style="display:none"><h2>Recent orders</h2><div id="ordersTable"></div></div>
+    <div id="reviewsTab" class="card" style="display:none"><h2>Product reviews</h2><div id="reviewsTable"></div></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+const ADMIN_PW = "admin123"; // change in production
+function login(){
+  const v = document.getElementById("pw").value;
+  if(v === ADMIN_PW){ sessionStorage.setItem("sh_admin","1"); showApp(); }
+  else { document.getElementById("err").style.display="block"; }
+}
+function logout(){ sessionStorage.removeItem("sh_admin"); location.reload(); }
+function showApp(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  renderStats(); renderProducts(); renderOrders(); renderReviews();
+}
+function switchTab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
+  document.getElementById("productsTab").style.display = t==="products"?"block":"none";
+  document.getElementById("ordersTab").style.display = t==="orders"?"block":"none";
+  document.getElementById("reviewsTab").style.display = t==="reviews"?"block":"none";
+}
+function renderStats(){
+  const orders = JSON.parse(localStorage.getItem("sh_orders")||"[]");
+  const revenue = orders.reduce((a,o)=>a+(o.total||0),0);
+  const cart = JSON.parse(localStorage.getItem("sh_cart")||"[]");
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><div class="n">${MEDS.length}</div><div class="l">Products</div></div>
+    <div class="stat"><div class="n">${orders.length}</div><div class="l">Orders</div></div>
+    <div class="stat"><div class="n">₹${revenue.toLocaleString("en-IN")}</div><div class="l">Revenue</div></div>
+    <div class="stat"><div class="n">${cart.reduce((a,i)=>a+i.q,0)}</div><div class="l">Cart items</div></div>`;
+}
+function renderProducts(){
+  const rows = MEDS.map(m=>`
+    <tr>
+      <td>${m.em} ${m.n}</td>
+      <td>${m.b}</td>
+      <td>${m.c}</td>
+      <td><input class="cell" type="number" value="${m.p}" onchange="updatePrice('${m.id}', this.value)"></td>
+      <td><input class="cell" type="number" value="${m.mrp}" onchange="updateMrp('${m.id}', this.value)"></td>
+      <td><input class="cell" type="number" value="10" onchange="toast('Stock saved (demo)')"></td>
+      <td><span class="btn ghost" onclick="toast('Saved (demo)')">Save</span></td>
+    </tr>`).join("");
+  document.getElementById("productsTable").innerHTML = `<table><thead><tr><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>MRP</th><th>Stock</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function updatePrice(id,v){ const m=MEDS.find(x=>x.id===id); if(m) m.p=+v; toast("Price updated (in-memory; persist via data.js)"); }
+function updateMrp(id,v){ const m=MEDS.find(x=>x.id===id); if(m) m.mrp=+v; toast("MRP updated (in-memory)"); }
+function renderOrders(){
+  const orders = JSON.parse(localStorage.getItem("sh_orders")||"[]");
+  if(!orders.length){ document.getElementById("ordersTable").innerHTML="<p style='color:#9bb0a3'>No orders yet.</p>"; return; }
+  const rows = orders.slice(0,50).map(o=>`
+    <tr>
+      <td>${o.id}</td>
+      <td>${o.name}<br><small style="color:#9bb0a3">${o.phone}</small></td>
+      <td>${o.city||""} ${o.pin||""}</td>
+      <td>₹${(o.total||0).toLocaleString("en-IN")}</td>
+      <td>${o.pay||""}</td>
+      <td>${o.at?new Date(o.at).toLocaleString("en-IN"):""}</td>
+    </tr>`).join("");
+  document.getElementById("ordersTable").innerHTML = `<table><thead><tr><th>ID</th><th>Customer</th><th>City/PIN</th><th>Total</th><th>Pay</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderReviews(){
+  let all=[];
+  MEDS.forEach(m=>{ const r=JSON.parse(localStorage.getItem("sh_rev_"+m.id)||"[]"); r.forEach(x=>all.push({...x,prod:m.n})); });
+  if(!all.length){ document.getElementById("reviewsTable").innerHTML="<p style='color:#9bb0a3'>No reviews yet.</p>"; return; }
+  const rows = all.map(r=>`<tr><td>${r.prod}</td><td>${r.name||"Anon"}</td><td>${"★".repeat(r.stars||5)}</td><td>${r.text||""}</td><td>${r.at?new Date(r.at).toLocaleDateString("en-IN"):""}</td></tr>`).join("");
+  document.getElementById("reviewsTable").innerHTML = `<table><thead><tr><th>Product</th><th>Name</th><th>Stars</th><th>Review</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function toast(msg){ alert(msg); }
+if(sessionStorage.getItem("sh_admin")==="1") showApp();
+</script>
+</body>
+</html>
+EOF
+echo done

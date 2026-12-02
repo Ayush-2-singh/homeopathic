@@ -70,7 +70,7 @@ function prodCard(m, cls){
 
 // marquee
 (function(){
-  const items = ["🌿 <i>Flat 25% OFF</i> on your first order — code <i>FIRST25</i>","🚚 <i>Free delivery</i> above ₹499 in Varanasi","💊 <i>3,000+ medicines</i> from 5 trusted brands","🧑‍⚕️ <i>Free first consultation</i> with our homeopaths","💵 <i>Cash on Delivery</i> available everywhere","📦 <i>Same-day delivery</i> — order before 4 PM","🎁 <i>Care kits</i> for hair, immunity & female health"];
+  const items = ["Flat 25% OFF on your first order — code FIRST25","Free delivery above ₹499 in Varanasi","3,000+ medicines from 5 trusted brands","Free first consultation with our homeopaths","Cash on Delivery available everywhere","Same-day delivery — order before 4 PM","Care kits for hair, immunity & female health"];
   const seq = items.map(i=>`<span>${i}<i class="dot">✦</i></span>`).join("");
   $("#marquee").innerHTML = seq+seq;
 })();
@@ -85,23 +85,35 @@ $("#catGrid").innerHTML = CATS.map((c,i)=>`
   </div>`).join("");
 
 // brands
-const BRAND_ICONS = {Schwabe:"🇩🇪",SBL:"🇮🇳","Dr. Reckeweg":"🇩🇪","B. Jain":"🇮🇳"};
+const BRAND_ICONS = {Schwabe:"",SBL:"", "Dr. Reckeweg":"", "B. Jain":""};
 $("#brands").innerHTML = Object.keys(BRAND_ICONS).map((b,i)=>`
   <div class="brand-chip tilt rv d${i%3}"><span class="bic">${BRAND_ICONS[b]}</span> ${b}</div>`).join("");
 
 // products + search / filters
-const state = { q:"", cat:"all", brand:"all" };
+const state = { q:"", cat:"all", brand:"all", price:"all", sort:"pop" };
 const BRANDS = [...new Set(MEDS.map(m=>m.b))];
 
 function matches(m){
   if(state.cat !== "all" && m.c !== state.cat) return false;
   if(state.brand !== "all" && m.b !== state.brand) return false;
+  if(state.price === "under100" && m.p >= 100) return false;
+  if(state.price === "100-200" && (m.p < 100 || m.p > 200)) return false;
+  if(state.price === "over200" && m.p <= 200) return false;
   const q = state.q.trim().toLowerCase();
   if(!q) return true;
   return [m.n, m.b, m.c, ...m.ind, ...m.pot].join(" ").toLowerCase().includes(q);
 }
+function sortList(list){
+  const arr = [...list];
+  if(state.sort === "name") arr.sort((a,b)=>a.n.localeCompare(b.n));
+  else if(state.sort === "price-asc") arr.sort((a,b)=>a.p-b.p);
+  else if(state.sort === "price-desc") arr.sort((a,b)=>b.p-a.p);
+  else if(state.sort === "disc") arr.sort((a,b)=>((1-b.p/b.mrp)-(1-a.p/a.mrp)));
+  else arr.sort((a,b)=>b.r-a.r);
+  return arr;
+}
 function renderProducts(){
-  const list = MEDS.filter(matches);
+  const list = sortList(MEDS.filter(matches));
   const grid = $("#prodGrid");
   grid.innerHTML = list.length
     ? list.map((m,i)=>prodCard(m,"d"+(i%4))).join("")
@@ -116,16 +128,20 @@ function renderFilters(){
   const cats = [{n:"All",f:"all"}, ...CATS.filter(c=>c.f).map(c=>({n:c.n,f:c.f}))];
   $("#catFilter").innerHTML = cats.map(c=>`<button class="fchip ${state.cat===c.f?"on":""}" data-cat="${c.f}">${c.n}</button>`).join("");
   $("#brandFilter").innerHTML = [`<button class="fchip ${state.brand==="all"?"on":""}" data-brand="all">All brands</button>`, ...BRANDS.map(b=>`<button class="fchip ${state.brand===b?"on":""}" data-brand="${b}">${b}</button>`)].join("");
+  const priceOpts = [{n:"All prices",f:"all"},{n:"Under ₹100",f:"under100"},{n:"₹100–₹200",f:"100-200"},{n:"Over ₹200",f:"over200"}];
+  $("#priceFilter").innerHTML = priceOpts.map(p=>`<button class="fchip ${state.price===p.f?"on":""}" data-price="${p.f}">${p.n}</button>`).join("");
 }
 function setCat(f){ state.cat = f; renderFilters(); renderProducts(); }
 function setBrand(b){ state.brand = b; renderFilters(); renderProducts(); }
-function resetFilters(){ state.q=""; state.cat="all"; state.brand="all"; $("#q").value=""; $("#qClear").hidden=true; renderFilters(); renderProducts(); }
+function resetFilters(){ state.q=""; state.cat="all"; state.brand="all"; state.price="all"; state.sort="pop"; $("#q").value=""; $("#qClear").hidden=true; if($("#sortSel")) $("#sortSel").value="pop"; renderFilters(); renderProducts(); }
 function pickCat(f){
   setCat(f);
   $("#prodGrid").scrollIntoView({behavior:"smooth", block:"start"});
 }
 $("#catFilter").addEventListener("click", e=>{ const b=e.target.closest("[data-cat]"); if(b) setCat(b.dataset.cat); });
 $("#brandFilter").addEventListener("click", e=>{ const b=e.target.closest("[data-brand]"); if(b) setBrand(b.dataset.brand); });
+$("#priceFilter").addEventListener("click", e=>{ const b=e.target.closest("[data-price]"); if(b){ state.price=b.dataset.price; renderFilters(); renderProducts(); } });
+$("#sortSel").addEventListener("change", e=>{ state.sort=e.target.value; renderProducts(); });
 $("#q").addEventListener("input", e=>{
   state.q = e.target.value;
   $("#qClear").hidden = !state.q;
@@ -151,7 +167,7 @@ $("#disGrid").innerHTML = DISEASES.map((d,i)=>`
 // symptom checker
 let selSyms = {};
 $("#symGroups").innerHTML = SYMS.map((g,gi)=>`
-  <div class="sym-group"><h4><span class="g">${g.g.split(" ")[0]}</span> ${g.g.split(" ").slice(1).join(" ")}</h4>
+  <div class="sym-group"><h4>${g.g}</h4>
     <div class="chips">${g.chips.map((c,ci)=>`<button class="chip" data-g="${gi}" data-c="${ci}">${c.t}</button>`).join("")}</div>
   </div>`).join("");
 $("#symGroups").addEventListener("click", e=>{
@@ -182,8 +198,8 @@ $("#whyGrid").innerHTML = WHY.map((w,i)=>`
 
 // doctors
 $("#docGrid").innerHTML = [
-  {ph:"👩‍⚕️",n:"Dr. Anjali Sharma",deg:"B.H.M.S., M.D. (Homeopathy)",ex:"14+ years",f:"Skin, Hair & Female health",t:"Mon–Sat · 10 AM – 8 PM"},
-  {ph:"🧑‍⚕️",n:"Dr. Rakesh Verma",deg:"B.H.M.S., CCH",ex:"9+ years",f:"Respiratory, Allergy & Child care",t:"Mon–Sat · 11 AM – 7 PM"}
+  {ph:"<img src=\"images/doctor-female.jpg\" alt=\"Dr. Anjali Sharma\" class=\"med-img\">",n:"Dr. Anjali Sharma",deg:"B.H.M.S., M.D. (Homeopathy)",ex:"14+ years",f:"Skin, Hair & Female health",t:"Mon–Sat · 10 AM – 8 PM"},
+  {ph:"<img src=\"images/doctor-male.jpg\" alt=\"Dr. Rakesh Verma\" class=\"med-img\">",n:"Dr. Rakesh Verma",deg:"B.H.M.S., CCH",ex:"9+ years",f:"Respiratory, Allergy & Child care",t:"Mon–Sat · 11 AM – 7 PM"}
 ].map((d,i)=>`
   <div class="doc rv d${i}">
     <div class="photo">${d.ph}</div>
@@ -221,16 +237,6 @@ $("#consultForm").addEventListener("submit",e=>{
   e.target.reset();
 });
 
-// pricing
-$("#priceGrid").innerHTML = PRICES.map((p,i)=>`
-  <div class="price-card rv d${i} ${p.hot?"hot":""}">
-    ${p.tag?`<span class="tag">${p.tag}</span>`:""}
-    <div class="pname">${p.n}</div>
-    <div class="amount">${p.p}</div>
-    <div class="per">${p.d}</div>
-    <ul>${p.f.map(f=>`<li>${f}</li>`).join("")}${p.x.map(x=>`<li class="off">${x}</li>`).join("")}</ul>
-    <button class="btn ${p.hot?"btn-primary":"btn-ghost"}" onclick="choosePlan('${p.n}')">Choose ${p.n}</button>
-  </div>`).join("");
 
 // testimonials
 $("#tWrap").innerHTML = REVIEWS.map((t,i)=>`
@@ -689,7 +695,7 @@ $("#waCta").href = waLink("Hi Sanjeevani Homeo! I want to know more 💚");
   const c=document.createElement("canvas"); c.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:1;width:100%;height:100%";
   $(".hero-3d").appendChild(c);
   const ctx=c.getContext("2d"); let W,H,ps=[];
-  const em=["🌿","🍃","🌱","🌸","✦"];
+  const em=["✦","·","·","·","✦"];
   function size(){ W=c.width=c.offsetWidth; H=c.height=c.offsetHeight;
     ps=Array.from({length:18},()=>({x:Math.random()*W,y:Math.random()*H,r:10+Math.random()*16,s:.3+Math.random()*.8,sw:Math.random()<.5?-1:1,a:Math.random()*6.28,o:em[Math.random()*em.length|0]})); }
   size(); addEventListener("resize",size);
@@ -705,7 +711,7 @@ $("#waCta").href = waLink("Hi Sanjeevani Homeo! I want to know more 💚");
 })();
 
 /* preloader + init */
-addEventListener("load",()=>setTimeout(()=>$("#preloader").classList.add("done"),600));
+addEventListener("load",()=>setTimeout(()=>$("#preloader").classList.add("done"),200));
 
 /* ============================================================
    DELIVERY PIN + DATE PROMISE
@@ -990,3 +996,28 @@ function renderRecent(){
 function clearViewed(){ viewed = []; try { localStorage.removeItem("sh_viewed"); } catch(e){} renderRecent(); }
 
 renderRecent();
+
+/* ============================================================
+   PRODUCT SCHEMA (SEO)
+   ============================================================ */
+(function(){
+  const items = MEDS.slice(0, 12).map((m, i) => ({
+    "@type": "Product",
+    "name": m.n + " " + (m.pot && m.pot[0] ? m.pot[0] : ""),
+    "brand": { "@type": "Brand", "name": m.b },
+    "category": m.c,
+    "image": "https://homeo-prototype.vercel.app/img/" + m.id + ".jpg",
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "INR",
+      "price": m.p,
+      "availability": "https://schema.org/InStock",
+      "url": "https://homeo-prototype.vercel.app/#shop"
+    },
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": m.r, "reviewCount": Math.round(m.r * 137) }
+  }));
+  const ld = document.createElement("script");
+  ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", "itemListElement": items.map((it, i) => ({ "@type": "ListItem", "position": i + 1, "item": it })) });
+  document.head.appendChild(ld);
+})();
